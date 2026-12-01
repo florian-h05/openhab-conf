@@ -253,7 +253,7 @@ slots:
                                 iconF7: "=items[props.doorbellPressedItem].state === 'ON' ? 'bell' : 'bell_slash'"
                                 iconSize: "=fn.isPortrait() ? '30' : '35'"
                                 style:
-                                  --f7-button-height: "=fn.isPortrait() ? '30' : '35'"
+                                  --f7-button-height: "=fn.isPortrait() ? '50px' : '35'"
                                   width: "=fn.isPortrait() ? '100%' : '59px'"
                             - component: oh-button
                               config:
@@ -267,7 +267,7 @@ slots:
                                 iconF7: arrow_right_arrow_left
                                 iconSize: "=fn.isPortrait() ? '30' : '35'"
                                 style:
-                                  --f7-button-height: "=fn.isPortrait() ? '30' : '35'"
+                                  --f7-button-height: "=fn.isPortrait() ? '50px' : '35'"
                                   width: "=fn.isPortrait() ? '100%' : '59px'"
                       - component: oh-button
                         config:
