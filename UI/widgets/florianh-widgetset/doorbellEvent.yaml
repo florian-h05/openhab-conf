@@ -15,14 +15,14 @@ props:
     - context: item
       description: Image Item that holds the last event image
       label: Event image Item
-      name: item_eventImage
+      name: eventImageItem
       required: true
       type: TEXT
       groupName: widgetSettings
     - context: item
       description: DateTime Item that holds the timestamp when the last event occured
       label: Event timestamp Item
-      name: item_eventTimestamp
+      name: eventTimestampItem
       required: true
       type: TEXT
       groupName: widgetSettings
@@ -43,8 +43,8 @@ slots:
   default:
     - component: oh-image-card
       config:
-        footer: "=props.eventDescription ? props.eventDescription + ': ' + items[props.item_eventTimestamp].displayState : items[props.item_eventTimestamp].displayState"
-        item: =props.item_eventImage
+        footer: "=props.eventDescription ? props.eventDescription + ': ' + items[props.eventTimestampItem].displayState : items[props.eventTimestampItem].displayState"
+        item: =props.eventImageItem
         lazy: true
         style:
           --view-area-height: calc(100dvh - var(--f7-navbar-height) - var(--f7-safe-area-top))

@@ -247,8 +247,8 @@ slots:
                                 actionModal: widget:doorbellEvent
                                 actionModalConfig:
                                   eventDescription: Letztes Klingeln
-                                  item_eventImage: =props.buttonLastPressedImageItem
-                                  item_eventTimestamp: =props.buttonLastPressedTimestampItem
+                                  eventImageItem: =props.buttonLastPressedImageItem
+                                  eventTimestampItem: =props.buttonLastPressedTimestampItem
                                 iconColor: "=items[props.doorbellPressedItem].state === 'ON' ? (themeOptions.dark === 'dark' ? 'white' : 'black') : 'gray'"
                                 iconF7: "=items[props.doorbellPressedItem].state === 'ON' ? 'bell' : 'bell_slash'"
                                 iconSize: "=fn.isPortrait() ? '30' : '35'"
@@ -261,8 +261,8 @@ slots:
                                 actionModal: widget:doorbellEvent
                                 actionModalConfig:
                                   eventDescription: Letzte Bewegung
-                                  item_eventImage: =props.lastMotionImageItem
-                                  item_eventTimestamp: =props.lastMotionTimestampItem
+                                  eventImageItem: =props.lastMotionImageItem
+                                  eventTimestampItem: =props.lastMotionTimestampItem
                                 iconColor: "=items[props.motionItem].state === 'ON' ? (themeOptions.dark === 'dark' ? 'white' : 'black') : 'gray'"
                                 iconF7: arrow_right_arrow_left
                                 iconSize: "=fn.isPortrait() ? '30' : '35'"
