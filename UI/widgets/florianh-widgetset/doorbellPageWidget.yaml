@@ -9,93 +9,59 @@ tags:
   - florianh-widgetset
 props:
   parameters:
-    - context: item
-      description: Switch Item that controls the night vision
-      label: Night Vision
-      name: item_light
-      required: true
-      type: TEXT
-      groupName: doorbellControl
-    - context: item
-      description: String Item that controls the door/lock, must have commandDescription metadata defined
-      label: Door/Lock Control
-      name: item_doorControl
-      required: true
-      type: TEXT
-      groupName: doorbellControl
-    - context: item
-      description: Contact Item that signals whether the door is locked (CLOSED) or unlocked (OPEN)
-      label: Lock State
-      name: item_lockState
-      required: false
-      type: TEXT
-      groupName: lockControl
-      advanced: true
-    - context: item
-      description: Switch Item to unlock the door
-      label: Lock Unlock
-      name: item_lockUnlock
-      required: false
-      type: TEXT
-      groupName: lockControl
-      advanced: true
-    - context: url
-      description: Webhook URL to send a HTTP GET request to to open the door (alternative to the unlock door Item)
-      label: Lock Unlock Webhook URL
-      name: url_lockUnlock
-      required: false
-      type: TEXT
-      groupName: lockControl
-      advanced: true
+    # Doorbell Pressed State
     - context: item
       description: Switch Item that indicates whether the doorbell is currently pressed
       label: Doorbell Pressed
-      name: item_doorbellPressed
+      name: doorbellPressedItem
       required: true
       type: TEXT
       groupName: doorbellPressedState
     - context: item
       description: Image Item that holds the event image when the doorbell was pressed
       label: Doorbell Last Pressed Image
-      name: item_buttonLastPressedImage
+      name: buttonLastPressedImageItem
       required: true
       type: TEXT
       groupName: doorbellPressedState
     - context: item
       description: DateTime Item that holds the timestamp when the doorbell was pressed
       label: Doorbell Last Pressed Timestamp
-      name: item_buttonLastPressedTimestamp
+      name: buttonLastPressedTimestampItem
       required: true
       type: TEXT
       groupName: doorbellPressedState
+    # Doorbell Motion State
     - context: item
       description: Switch Item that indicates whether motion is currently detected
       label: Motion State
-      name: item_motion
+      name: motionItem
       required: true
       type: TEXT
       groupName: doorbellMotionState
     - context: item
       description: Image Item that holds the event image when motion was detected
       label: Last Motion Image
-      name: item_lastMotionImage
+      name: lastMotionImageItem
       required: true
       type: TEXT
       groupName: doorbellMotionState
     - context: item
       description: DateTime Item that holds the timestamp when motion was detected
       label: Last Motion Timestamp
-      name: item_lastMotionTimestamp
+      name: lastMotionTimestampItem
       required: true
       type: TEXT
       groupName: doorbellMotionState
+    # Video
     - description: Full URL of the image providing the liveview (the image is updated several times a second). Use the image if the MJPEG video stream is not stable
       label: Live Image URL
       name: imageUrl
       required: true
       type: TEXT
       groupName: video
-    - description: Full URL of the WebRTC SIP websocket, e.g. 'wss://siphost:8089/ws' or relative path, e.g. '/ws', for Android & iOS, you need wss (WebSocket secured)
+    # SIP Audio
+    - description: Full URL of the WebRTC SIP websocket, e.g. 'wss://siphost:8089/ws' or relative path, e.g. '/ws', for Android & iOS, you need wss (WebSocket Secured)
       label: WebSocket URL
       name: websocketUrl
       required: true
@@ -128,7 +94,7 @@ props:
     - context: item
       description: String Item to publish the SIP connection state to the openHAB server and make it accessible from rules etc.
       label: SIP State Item
-      name: item_sipState
+      name: sipStateItem
       required: false
       type: TEXT
       groupName: sipClient
@@ -140,25 +106,57 @@ props:
       type: BOOLEAN
       groupName: sipClient
       advanced: true
+    # Doorbell Control
+    - context: item
+      description: Switch Item that controls the night vision
+      label: Night Vision
+      name: lightItem
+      required: true
+      type: TEXT
+      groupName: doorbellControl
+    # Lock Control
+    - context: item
+      description: Contact Item that signals whether the door is locked (CLOSED) or unlocked (OPEN)
+      label: Lock State
+      name: lockStateItem
+      required: false
+      type: TEXT
+      groupName: lockControl
+      advanced: true
+    - context: item
+      description: String Item that controls the door/lock, must have commandDescription metadata defined. Only supports controlling an unlocked door (the control is hidden while the lock state is CLOSED).
+      label: Door/Lock Control
+      name: lockControlItem
+      required: true
+      type: TEXT
+      groupName: lockControl
+    - context: url
+      description: Webhook URL to send a HTTP GET request to unlock the lock. If not set, the locked lock icon is shown grayed out without an action.
+      label: Lock Unlock Webhook URL
+      name: lockUnlockUrl
+      required: false
+      type: TEXT
+      groupName: lockControl
+      advanced: true
   parameterGroups:
-    - name: doorbellControl
-      label: Doorbell Control
-      description: Configuration for controlling the doorbell and the door
-    - name: lockControl
-      label: Lock Control
-      description: Configuration for controlling the door lock
-    - name: video
-      label: Video Configuration
-      description: Configuration of the live video
-    - name: sipClient
-      label: SIP Client Configuration
-      description: Configuration for the SIP client to talk with the doorbell
     - name: doorbellPressedState
       label: Doorbell Pressed State
       description: Configuration related to the doorbell's pressed state
     - name: doorbellMotionState
       label: Doorbell Motion State
       description: Configuration related to the doorbell's motion state
+    - name: video
+      label: Video Configuration
+      description: Configuration of the live video
+    - name: sipClient
+      label: SIP Client Configuration
+      description: Configuration for the SIP client to talk with the doorbell
+    - name: doorbellControl
+      label: Doorbell Control
+      description: Configuration for controlling the doorbell
+    - name: lockControl
+      label: Lock Control
+      description: Configuration for controlling the door lock
 component: oh-context
 config:
   constants: {}
@@ -195,7 +193,7 @@ slots:
           - component: f7-card
             config:
               style:
-                --scale-ratio: ='min(1, calc(' + screen.viewAreaHeight + ' / (330 + 32)))'
+                --scale-ratio: ='min(1, calc((' + screen.viewAreaHeight + ' - 32) / 330))'
                 backdrop-filter: blur(6px)
                 background-color: "=themeOptions.dark === 'dark' ? 'rgba(28, 28, 30, 0.85)' : 'rgba(255, 255, 255, 0.85)'"
                 border: 1px solid var(--f7-card-border-color, rgba(0,0,0,0.06))
@@ -203,14 +201,14 @@ slots:
                 bottom: "=fn.isPortrait() ? '-10px' : ''"
                 box-shadow: var(--f7-card-box-shadow, 0px 4px 12px rgba(0,0,0,0.05))
                 height: "=fn.isPortrait() ? '150px' : '330px'"
-                left: "=fn.isPortrait() ? '-10px' : (screen.viewAreaWidth - (screen.viewAreaHeight * (4/3)) >= 360 ? 'calc(' + fn.imageLeft(fn.imageHeight(false)) + ' - 175px)' : '-10px')"
+                left: "=fn.isPortrait() ? 'calc(calc(100% - min(100%, 500px)) / 2 - 10px)' : (screen.viewAreaWidth - (screen.viewAreaHeight * (4/3)) >= 360 ? 'calc(' + fn.imageLeft(fn.imageWidth(false)) + ' - 175px)' : '-10px')"
                 min-width: "=fn.isPortrait() ? '300px' : ''"
                 padding: 0px
                 position: absolute
                 top: "=fn.isPortrait() ? '' : '-10px'"
                 transform: scale(var(--scale-ratio))
                 transform-origin: top left
-                width: "=fn.isPortrait() ? '100%' : '150px'"
+                width: "=fn.isPortrait() ? 'min(100%, 500px)' : '150px'"
             slots:
               default:
                 - component: f7-block
@@ -219,12 +217,14 @@ slots:
                       align-content: space-around
                       display: flex
                       flex-direction: "=fn.isPortrait() ? 'row' : 'column'"
-                      height: "=fn.isPortrait() ? '115px' : '298px'"
-                      justify-content: space-around
+                      height: "=fn.isPortrait() ? '115px' : (screen.viewAreaHeight < 362 ? 'calc(298px / 0.9)' : '298px')"
+                      justify-content: "=fn.isPortrait() ? 'space-around' : 'space-between'"
                       left: 0px
                       margin-bottom: "=fn.isPortrait() ? '' : '16px'"
                       position: absolute
-                      top: 0px
+                      top: "=fn.isPortrait() || screen.viewAreaHeight >= 362 ? '0px' : 'calc((298px - 298px / 0.9) / 2)'"
+                      transform: "=fn.isPortrait() || screen.viewAreaHeight >= 362 ? '' : 'scale(0.9)'"
+                      transform-origin: center
                       width: 100%
                   slots:
                     default:
@@ -247,10 +247,10 @@ slots:
                                 actionModal: widget:doorbellEvent
                                 actionModalConfig:
                                   eventDescription: Letztes Klingeln
-                                  item_eventImage: =props.item_buttonLastPressedImage
-                                  item_eventTimestamp: =props.item_buttonLastPressedTimestamp
-                                iconColor: "=items[props.item_doorbellPressed].state === 'ON' ? (themeOptions.dark === 'dark' ? 'white' : 'black') : 'gray'"
-                                iconF7: "=items[props.item_doorbellPressed].state === 'ON' ? 'bell' : 'bell_slash'"
+                                  item_eventImage: =props.buttonLastPressedImageItem
+                                  item_eventTimestamp: =props.buttonLastPressedTimestampItem
+                                iconColor: "=items[props.doorbellPressedItem].state === 'ON' ? (themeOptions.dark === 'dark' ? 'white' : 'black') : 'gray'"
+                                iconF7: "=items[props.doorbellPressedItem].state === 'ON' ? 'bell' : 'bell_slash'"
                                 iconSize: "=fn.isPortrait() ? '30' : '35'"
                                 style:
                                   --f7-button-height: "=fn.isPortrait() ? '30' : '35'"
@@ -261,9 +261,9 @@ slots:
                                 actionModal: widget:doorbellEvent
                                 actionModalConfig:
                                   eventDescription: Letzte Bewegung
-                                  item_eventImage: =props.item_lastMotionImage
-                                  item_eventTimestamp: =props.item_lastMotionTimestamp
-                                iconColor: "=items[props.item_motion].state === 'ON' ? (themeOptions.dark === 'dark' ? 'white' : 'black') : 'gray'"
+                                  item_eventImage: =props.lastMotionImageItem
+                                  item_eventTimestamp: =props.lastMotionTimestampItem
+                                iconColor: "=items[props.motionItem].state === 'ON' ? (themeOptions.dark === 'dark' ? 'white' : 'black') : 'gray'"
                                 iconF7: arrow_right_arrow_left
                                 iconSize: "=fn.isPortrait() ? '30' : '35'"
                                 style:
@@ -273,7 +273,7 @@ slots:
                         config:
                           action: command
                           actionCommand: ON
-                          actionItem: =props.item_light
+                          actionItem: =props.lightItem
                           iconF7: lightbulb_fill
                           iconSize: "=fn.isPortrait() ? '40' : '60'"
                           style:
@@ -292,14 +292,21 @@ slots:
                             - component: oh-sipclient
                               config:
                                 disableRegister: true
+                                domain: =props.domain
+                                enableSIPDebug: =props.enableSIPDebug
                                 enableTones: false
                                 enableVideo: false
                                 hideCallerId: true
-                                iconSize: "60"
+                                iconSize: "=fn.isPortrait() ? '80' : '100'"
+                                password: =props.password
+                                phonebook: =props.phonebook
+                                sipStateItem: =props.sipStateItem
+                                username: =props.username
+                                websocketUrl: =props.websocketUrl
                       - component: oh-button
                         config:
                           action: options
-                          actionItem: =props.item_doorControl
+                          actionItem: =props.lockControlItem
                           iconF7: lock_open_fill
                           iconSize: "=fn.isPortrait() ? '40' : '60'"
                           style:
@@ -307,16 +314,15 @@ slots:
                             padding-left: 0px
                             padding-right: 0px
                             width: 100%
-                          visible: "=props.item_lockState && (items[props.item_lockState].state === 'CLOSED') ? 'false' : 'true'"
+                          visible: "=props.lockStateItem && (items[props.lockStateItem].state === 'CLOSED') ? 'false' : 'true'"
                       - component: oh-button
                         config:
-                          action: "=props.url_lockUnlock ? 'http' : 'command'"
-                          actionCommand: ON
+                          action: "=props.lockUnlockUrl ? 'http' : ''"
                           actionConfirmation:
                             text: Soll die Tür aufgeschlossen werden?
                             type: dialog
-                          actionItem: =props.item_doorRelay
-                          actionUrl: =props.url_lockUnlock
+                          actionUrl: =props.lockUnlockUrl
+                          iconColor: "=props.lockUnlockUrl ? (themeOptions.dark === 'dark' ? 'white' : 'black') : 'gray'"
                           iconF7: lock_fill
                           iconSize: "=fn.isPortrait() ? '40' : '60'"
                           style:
@@ -324,4 +330,4 @@ slots:
                             padding-left: 0px
                             padding-right: 0px
                             width: 100%
-                          visible: "=props.item_lockState && (items[props.item_lockState].state === 'CLOSED') ? 'true' : 'false'"
+                          visible: "=props.lockStateItem && (items[props.lockStateItem].state === 'CLOSED') ? 'true' : 'false'"
