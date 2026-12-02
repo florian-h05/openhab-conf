@@ -47,98 +47,23 @@ config:
     # Base name of the member Items: group Item name without leading 'g' (gAlarm -> Alarm)
     base: "=(props.item || '').replace(/^g(?=[A-Z])/, '')"
   stylesheet: |
-    .alarm-time-input,
-    .alarm-time-input * {
+    .alarm-time,
+    .alarm-time * {
       background: transparent !important;
-      border: 0 !important;
-      border-radius: 0 !important;
-      box-shadow: none !important;
-      outline: none !important;
+      background-color: transparent !important;
     }
-    .alarm-time-input,
-    .alarm-time-input .list,
-    .alarm-time-input ul,
-    .alarm-time-input li,
-    .alarm-time-input .item-content,
-    .alarm-time-input .item-inner,
-    .alarm-time-input .item-input-wrap {
-      margin: 0 !important;
-      min-height: 0 !important;
-      padding: 0 !important;
-    }
-    .alarm-time-input .list:before,
-    .alarm-time-input .list:after,
-    .alarm-time-input ul:before,
-    .alarm-time-input ul:after,
-    .alarm-time-input li:before,
-    .alarm-time-input li:after,
-    .alarm-time-input .item-content:before,
-    .alarm-time-input .item-content:after,
-    .alarm-time-input .item-inner:before,
-    .alarm-time-input .item-inner:after,
-    .alarm-time-input .item-input-wrap:before,
-    .alarm-time-input .item-input-wrap:after,
-    .alarm-time-input .input-clear-button,
-    .alarm-time-input .input-error-message,
-    .alarm-time-input .item-input-info {
-      display: none !important;
-    }
-    .alarm-time-input {
-      align-items: center;
-      flex-wrap: nowrap !important;
-    }
-    .alarm-time-input .input-field {
-      flex: 1 1 auto;
-      min-width: 0;
-      width: auto !important;
-    }
-    .alarm-time-input .send-button {
-      flex: none;
-      height: 24px;
-      margin: 0 !important;
-      min-width: 0;
-      padding: 0 !important;
-      width: 32px;
-    }
-    .alarm-time-input input,
-    .alarm-time-input input:focus,
-    .alarm-time-input input:hover,
-    .alarm-time-input input:active {
+    .alarm-time input {
       -webkit-appearance: none;
       appearance: none;
-      background: transparent !important;
-      border: 0 !important;
-      border-bottom: none !important;
-      box-shadow: none !important;
-      -webkit-text-fill-color: var(--f7-input-text-color) !important;
-      color: var(--f7-input-text-color) !important;
-      cursor: pointer;
-      font-family: inherit;
-      font-size: 16px;
-      font-weight: 400;
-      height: 24px;
-      width: 100%;
+      text-align: left !important;
+      width: 72px !important;
     }
-    .alarm-time-input input::-webkit-datetime-edit,
-    .alarm-time-input input::-webkit-datetime-edit-fields-wrapper,
-    .alarm-time-input input::-webkit-datetime-edit-hour-field,
-    .alarm-time-input input::-webkit-datetime-edit-minute-field,
-    .alarm-time-input input::-webkit-datetime-edit-second-field,
-    .alarm-time-input input::-webkit-datetime-edit-text {
-      color: var(--f7-input-text-color) !important;
-      padding: 0;
+    .alarm-time input::-webkit-date-and-time-value {
+      text-align: left !important;
     }
-    .alarm-time-input input::-webkit-calendar-picker-indicator,
-    .alarm-time-input input::-webkit-inner-spin-button,
-    .alarm-time-input input::-webkit-clear-button {
-      cursor: pointer;
-      display: block;
-      height: 100%;
-      left: 0;
-      opacity: 0;
-      position: absolute;
-      top: 0;
-      width: 100%;
+    .alarm-time .oh-input .input-field {
+      padding-left: 0 !important;
+      padding-right: 0 !important;
     }
 slots:
   default:
@@ -214,19 +139,30 @@ slots:
                             text-overflow: ellipsis
                             white-space: nowrap
                           text: =props.header || 'Alarm'
-                      - component: oh-input
+                      - component: f7-block
                         config:
                           class:
-                            - alarm-time-input
-                          item: =const.base + '_Time'
-                          sendButton: true
+                            - alarm-time
                           style:
-                            --f7-input-text-color: =fn.activeColor()
-                            color: =fn.activeColor()
-                            margin-top: -0.25em
-                            position: relative
-                            width: 100%
-                          type: time
+                            margin: -0.25em 0 0 0
+                            padding: 0
+                            width: 110px
+                        slots:
+                          default:
+                            - component: oh-input
+                              config:
+                                item: =const.base + '_Time'
+                                sendButton: true
+                                step: 60
+                                style:
+                                  --f7-input-bg-color: transparent
+                                  --f7-input-text-color: =fn.activeColor()
+                                  background: transparent
+                                  border: none
+                                  box-shadow: none
+                                  color: =fn.activeColor()
+                                  outline: none
+                                type: time
                 # 3. Weekday buttons
                 - component: f7-block
                   config:
