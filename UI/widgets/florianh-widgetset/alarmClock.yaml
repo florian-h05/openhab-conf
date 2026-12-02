@@ -55,15 +55,57 @@ config:
     .alarm-time input {
       -webkit-appearance: none;
       appearance: none;
+      font-family: inherit;
+      font-size: 16px !important;
+      font-weight: 400 !important;
       text-align: left !important;
       width: 72px !important;
     }
     .alarm-time input::-webkit-date-and-time-value {
       text-align: left !important;
     }
+    .alarm-time input::-webkit-calendar-picker-indicator {
+      display: none !important;
+    }
+    .alarm-time .input,
+    .alarm-time .input-field,
+    .alarm-time .item-input-wrap,
+    .alarm-time input,
+    .alarm-time .oh-input .input-field input[type="time"],
+    .alarm-time .oh-input .input-field input[type="time"]:not(:hover),
+    .alarm-time .oh-input .input-field input[type="time"]:focus,
+    .alarm-time .oh-input .input-field input[type="time"]:hover,
+    .alarm-time .oh-input .input-field input[type="time"]:active {
+      --f7-input-bg-color: transparent;
+      background: none !important;
+      background-color: transparent !important;
+      background-image: none !important;
+    }
+    .alarm-time .oh-input .input-field input[type="time"],
+    .alarm-time .oh-input .input-field input[type="time"]::-webkit-datetime-edit,
+    .alarm-time .oh-input .input-field input[type="time"]::-webkit-datetime-edit-fields-wrapper,
+    .alarm-time .oh-input .input-field input[type="time"]::-webkit-date-and-time-value {
+      -webkit-text-fill-color: #e64a19 !important;
+      color: #e64a19 !important;
+    }
+    .theme-dark .alarm-time .oh-input .input-field input[type="time"],
+    .theme-dark .alarm-time .oh-input .input-field input[type="time"]::-webkit-datetime-edit,
+    .theme-dark .alarm-time .oh-input .input-field input[type="time"]::-webkit-datetime-edit-fields-wrapper,
+    .theme-dark .alarm-time .oh-input .input-field input[type="time"]::-webkit-date-and-time-value {
+      -webkit-text-fill-color: #ff6d3a !important;
+      color: #ff6d3a !important;
+    }
     .alarm-time .oh-input .input-field {
+      border-bottom: 0 !important;
+      box-shadow: none !important;
       padding-left: 0 !important;
       padding-right: 0 !important;
+    }
+    .alarm-time .oh-input .input-field:before,
+    .alarm-time .oh-input .input-field:after,
+    .alarm-time .oh-input .item-input-wrap:before,
+    .alarm-time .oh-input .item-input-wrap:after {
+      display: none !important;
     }
 slots:
   default:
@@ -72,7 +114,6 @@ slots:
         functions:
           isOn: "=() => items[const.base + '_Enabled'].state === 'ON'"
           isDay: "=(d) => items[const.base + '_' + d].state === 'ON'"
-          activeColor: "=() => items[const.base + '_Enabled'].state === 'ON' ? (themeOptions.dark === 'dark' ? '#30d158' : '#198754') : (themeOptions.dark === 'dark' ? '#aeaeb2' : '#8e8e93')"
           dayBackground: "=(d) => items[const.base + '_' + d].state === 'ON' ? (items[const.base + '_Enabled'].state === 'ON' ? (themeOptions.dark === 'dark' ? '#30d158' : '#198754') : (themeOptions.dark === 'dark' ? '#aeaeb2' : '#8e8e93')) : (themeOptions.dark === 'dark' ? '#2d2d30' : '#e2e8f0')"
           dayColor: "=(d) => items[const.base + '_' + d].state === 'ON' ? (themeOptions.dark === 'dark' ? 'black' : 'white') : (themeOptions.dark === 'dark' ? 'white' : 'black')"
       slots:
@@ -156,11 +197,9 @@ slots:
                                 step: 60
                                 style:
                                   --f7-input-bg-color: transparent
-                                  --f7-input-text-color: =fn.activeColor()
                                   background: transparent
                                   border: none
                                   box-shadow: none
-                                  color: =fn.activeColor()
                                   outline: none
                                 type: time
                 # 3. Weekday buttons
