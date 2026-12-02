@@ -2,6 +2,7 @@
 
 **Control and monitor many different types of devices with custom widgets following a consistent design language.**
 
+- [`alarmClock`](#alarmclock)
 - [`amplifier`](#amplifier)
 - [`contact`](#contact)
 - [`control`](#control)
@@ -23,6 +24,23 @@ The widgets of this widgetset are automatically bundled into a single YAML file 
 To install this widgetset, download the above file and put it into the `$OPENHAB_CONF/yaml` directory.
 
 *Note: This folder also contains some other widgets that are not documented here and no official parts of this widget set as they have very special functionality.*
+
+## [`alarmClock`](./florianh-widgetset/alarmClock.yaml)
+
+This widget provides an alarm clock with a time picker, an on/off toggle and one toggle button per weekday.
+The time is shown as subheader below the header and opens the time picker when tapped.
+The time and the selected weekdays are green while the alarm is enabled and gray while it is disabled.
+With a title or icon set, the card grows from 120px to 130px.
+
+### Item Naming Scheme
+
+Pass the alarm clock's group Item with the `item` param, e.g. `gAlarmWeekday`.
+A leading `g` followed by an uppercase letter is stripped to get the base name (`AlarmWeekday`).
+The member Items must follow this scheme:
+
+- `<base>_Enabled` (Switch Item): enables or disables the alarm
+- `<base>_MON`, `<base>_TUE`, `<base>_WED`, `<base>_THU`, `<base>_FRI`, `<base>_SAT`, `<base>_SUN` (Switch Items): days the alarm is active on
+- `<base>_Time` (DateTime Item): alarm time, only the time of day is used.
 
 ## [`amplifier`](./florianh-widgetset/amplifier.yaml)
 

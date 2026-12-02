@@ -1,0 +1,407 @@
+# description: Alarm clock card with a time picker, an on/off toggle and one toggle per weekday
+# author: Copyright (c) 2026 Florian Hotze under MIT License
+uid: alarmClock
+tags:
+  - florianh-widgetset
+props:
+  parameters:
+    - description: Small title on top of the card
+      label: Title
+      name: title
+      required: false
+      type: TEXT
+      groupName: appearance
+    - description: Header big sized
+      label: Header
+      name: header
+      required: false
+      type: TEXT
+      groupName: appearance
+    - description: Icon on top of the card (only f7 icons (without f7:)), e.g. alarm or clock
+      label: Icon
+      name: icon
+      required: false
+      type: TEXT
+      groupName: appearance
+    - description: word (e.g. 'red'), rgba or HEX
+      label: Background Color
+      name: bgcolor
+      required: false
+      type: TEXT
+      groupName: appearance
+    - context: item
+      description: Group Item of the alarm clock, e.g. gAlarmWeekday. A leading 'g' is stripped to get the base name of the member Items (<base>_Enabled, <base>_MON ... <base>_SUN, <base>_Time).
+      label: Alarm group Item
+      name: item
+      required: true
+      type: TEXT
+      groupName: widgetSettings
+  parameterGroups:
+    - name: appearance
+      label: Appearance settings
+    - name: widgetSettings
+      label: Widget settings
+component: oh-context
+config:
+  constants:
+    # Base name of the member Items: group Item name without leading 'g' (gAlarm -> Alarm)
+    base: "=(props.item || '').replace(/^g(?=[A-Z])/, '')"
+  stylesheet: |
+    .alarm-time-input,
+    .alarm-time-input * {
+      background: transparent !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      outline: none !important;
+    }
+    .alarm-time-input,
+    .alarm-time-input .list,
+    .alarm-time-input ul,
+    .alarm-time-input li,
+    .alarm-time-input .item-content,
+    .alarm-time-input .item-inner,
+    .alarm-time-input .item-input-wrap {
+      margin: 0 !important;
+      min-height: 0 !important;
+      padding: 0 !important;
+    }
+    .alarm-time-input .list:before,
+    .alarm-time-input .list:after,
+    .alarm-time-input ul:before,
+    .alarm-time-input ul:after,
+    .alarm-time-input li:before,
+    .alarm-time-input li:after,
+    .alarm-time-input .item-content:before,
+    .alarm-time-input .item-content:after,
+    .alarm-time-input .item-inner:before,
+    .alarm-time-input .item-inner:after,
+    .alarm-time-input .item-input-wrap:before,
+    .alarm-time-input .item-input-wrap:after,
+    .alarm-time-input .input-clear-button,
+    .alarm-time-input .input-error-message,
+    .alarm-time-input .item-input-info {
+      display: none !important;
+    }
+    .alarm-time-input {
+      align-items: center;
+      flex-wrap: nowrap !important;
+    }
+    .alarm-time-input .input-field {
+      flex: 1 1 auto;
+      min-width: 0;
+      width: auto !important;
+    }
+    .alarm-time-input .send-button {
+      flex: none;
+      height: 24px;
+      margin: 0 !important;
+      min-width: 0;
+      padding: 0 !important;
+      width: 32px;
+    }
+    .alarm-time-input input,
+    .alarm-time-input input:focus,
+    .alarm-time-input input:hover,
+    .alarm-time-input input:active {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent !important;
+      border: 0 !important;
+      border-bottom: none !important;
+      box-shadow: none !important;
+      -webkit-text-fill-color: var(--f7-input-text-color) !important;
+      color: var(--f7-input-text-color) !important;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 400;
+      height: 24px;
+      width: 100%;
+    }
+    .alarm-time-input input::-webkit-datetime-edit,
+    .alarm-time-input input::-webkit-datetime-edit-fields-wrapper,
+    .alarm-time-input input::-webkit-datetime-edit-hour-field,
+    .alarm-time-input input::-webkit-datetime-edit-minute-field,
+    .alarm-time-input input::-webkit-datetime-edit-second-field,
+    .alarm-time-input input::-webkit-datetime-edit-text {
+      color: var(--f7-input-text-color) !important;
+      padding: 0;
+    }
+    .alarm-time-input input::-webkit-calendar-picker-indicator,
+    .alarm-time-input input::-webkit-inner-spin-button,
+    .alarm-time-input input::-webkit-clear-button {
+      cursor: pointer;
+      display: block;
+      height: 100%;
+      left: 0;
+      opacity: 0;
+      position: absolute;
+      top: 0;
+      width: 100%;
+    }
+slots:
+  default:
+    - component: oh-context
+      config:
+        functions:
+          isOn: "=() => items[const.base + '_Enabled'].state === 'ON'"
+          isDay: "=(d) => items[const.base + '_' + d].state === 'ON'"
+          activeColor: "=() => items[const.base + '_Enabled'].state === 'ON' ? (themeOptions.dark === 'dark' ? '#30d158' : '#198754') : (themeOptions.dark === 'dark' ? '#aeaeb2' : '#8e8e93')"
+          dayBackground: "=(d) => items[const.base + '_' + d].state === 'ON' ? (items[const.base + '_Enabled'].state === 'ON' ? (themeOptions.dark === 'dark' ? '#30d158' : '#198754') : (themeOptions.dark === 'dark' ? '#aeaeb2' : '#8e8e93')) : (themeOptions.dark === 'dark' ? '#2d2d30' : '#e2e8f0')"
+          dayColor: "=(d) => items[const.base + '_' + d].state === 'ON' ? (themeOptions.dark === 'dark' ? 'black' : 'white') : (themeOptions.dark === 'dark' ? 'white' : 'black')"
+      slots:
+        default:
+          - component: f7-card
+            config:
+              style:
+                backdrop-filter: blur(6px)
+                background-color: "=props.bgcolor || (themeOptions.dark === 'dark' ? 'rgba(28, 28, 30, 0.85)' : 'rgba(255, 255, 255, 0.85)')"
+                border: 1px solid var(--f7-card-border-color, rgba(0,0,0,0.06))
+                border-radius: var(--f7-card-expandable-border-radius)
+                box-shadow: var(--f7-card-box-shadow, 0px 4px 12px rgba(0,0,0,0.05))
+                height: "=props.title || props.icon ? '130px' : '120px'"
+                margin-left: 5px
+                margin-right: 5px
+                minWidth: 200px
+            slots:
+              content:
+                # 1. Small title
+                - component: f7-block
+                  config:
+                    style:
+                      display: flex
+                      flex-direction: row
+                      left: 16px
+                      position: absolute
+                      top: -5px
+                    visible: "=props.title || props.icon ? true : false"
+                  slots:
+                    default:
+                      - component: f7-icon
+                        config:
+                          f7: =props.icon || 'alarm'
+                          size: 18
+                          style:
+                            margin-right: 10px
+                      - component: Label
+                        config:
+                          style:
+                            font-size: 12px
+                            margin-top: 0px
+                          text: =props.title || ''
+                # 2. Header and time (subheader)
+                - component: f7-block
+                  config:
+                    style:
+                      display: flex
+                      flex-direction: column
+                      left: 17px
+                      margin: 0
+                      padding: 0
+                      position: absolute
+                      top: "=props.title || props.icon ? '28px' : '12px'"
+                      width: calc(100% - 70px)
+                  slots:
+                    default:
+                      - component: Label
+                        config:
+                          style:
+                            color: "=themeOptions.dark === 'dark' ? 'white' : 'black'"
+                            font-size: 22px
+                            font-weight: 500
+                            overflow: hidden
+                            text-overflow: ellipsis
+                            white-space: nowrap
+                          text: =props.header || 'Alarm'
+                      - component: oh-input
+                        config:
+                          class:
+                            - alarm-time-input
+                          item: =const.base + '_Time'
+                          sendButton: true
+                          style:
+                            --f7-input-text-color: =fn.activeColor()
+                            color: =fn.activeColor()
+                            margin-top: -0.25em
+                            position: relative
+                            width: 100%
+                          type: time
+                # 3. Weekday buttons
+                - component: f7-block
+                  config:
+                    style:
+                      align-items: center
+                      display: flex
+                      flex-direction: row
+                      gap: 4px
+                      left: 15px
+                      margin: 0
+                      padding: 0
+                      position: absolute
+                      top: "=props.title || props.icon ? '90px' : '76px'"
+                      width: calc(100% - 30px)
+                  slots:
+                    default:
+                      - component: oh-button
+                        config:
+                          action: toggle
+                          actionCommand: OFF
+                          actionCommandAlt: ON
+                          actionItem: =const.base + '_MON'
+                          style:
+                            align-items: center
+                            background: =fn.dayBackground('MON')
+                            border-radius: 16px
+                            box-shadow: 0 1px 3px rgba(0,0,0,0.15)
+                            color: =fn.dayColor('MON')
+                            display: flex
+                            flex: 1
+                            font-size: 12px
+                            font-weight: 500
+                            height: 32px
+                            justify-content: center
+                            margin: 0
+                            min-width: 0
+                            padding: 0
+                          text: Mo
+                      - component: oh-button
+                        config:
+                          action: toggle
+                          actionCommand: OFF
+                          actionCommandAlt: ON
+                          actionItem: =const.base + '_TUE'
+                          style:
+                            align-items: center
+                            background: =fn.dayBackground('TUE')
+                            border-radius: 16px
+                            box-shadow: 0 1px 3px rgba(0,0,0,0.15)
+                            color: =fn.dayColor('TUE')
+                            display: flex
+                            flex: 1
+                            font-size: 12px
+                            font-weight: 500
+                            height: 32px
+                            justify-content: center
+                            margin: 0
+                            min-width: 0
+                            padding: 0
+                          text: Di
+                      - component: oh-button
+                        config:
+                          action: toggle
+                          actionCommand: OFF
+                          actionCommandAlt: ON
+                          actionItem: =const.base + '_WED'
+                          style:
+                            align-items: center
+                            background: =fn.dayBackground('WED')
+                            border-radius: 16px
+                            box-shadow: 0 1px 3px rgba(0,0,0,0.15)
+                            color: =fn.dayColor('WED')
+                            display: flex
+                            flex: 1
+                            font-size: 12px
+                            font-weight: 500
+                            height: 32px
+                            justify-content: center
+                            margin: 0
+                            min-width: 0
+                            padding: 0
+                          text: Mi
+                      - component: oh-button
+                        config:
+                          action: toggle
+                          actionCommand: OFF
+                          actionCommandAlt: ON
+                          actionItem: =const.base + '_THU'
+                          style:
+                            align-items: center
+                            background: =fn.dayBackground('THU')
+                            border-radius: 16px
+                            box-shadow: 0 1px 3px rgba(0,0,0,0.15)
+                            color: =fn.dayColor('THU')
+                            display: flex
+                            flex: 1
+                            font-size: 12px
+                            font-weight: 500
+                            height: 32px
+                            justify-content: center
+                            margin: 0
+                            min-width: 0
+                            padding: 0
+                          text: Do
+                      - component: oh-button
+                        config:
+                          action: toggle
+                          actionCommand: OFF
+                          actionCommandAlt: ON
+                          actionItem: =const.base + '_FRI'
+                          style:
+                            align-items: center
+                            background: =fn.dayBackground('FRI')
+                            border-radius: 16px
+                            box-shadow: 0 1px 3px rgba(0,0,0,0.15)
+                            color: =fn.dayColor('FRI')
+                            display: flex
+                            flex: 1
+                            font-size: 12px
+                            font-weight: 500
+                            height: 32px
+                            justify-content: center
+                            margin: 0
+                            min-width: 0
+                            padding: 0
+                          text: Fr
+                      - component: oh-button
+                        config:
+                          action: toggle
+                          actionCommand: OFF
+                          actionCommandAlt: ON
+                          actionItem: =const.base + '_SAT'
+                          style:
+                            align-items: center
+                            background: =fn.dayBackground('SAT')
+                            border-radius: 16px
+                            box-shadow: 0 1px 3px rgba(0,0,0,0.15)
+                            color: =fn.dayColor('SAT')
+                            display: flex
+                            flex: 1
+                            font-size: 12px
+                            font-weight: 500
+                            height: 32px
+                            justify-content: center
+                            margin: 0
+                            min-width: 0
+                            padding: 0
+                          text: Sa
+                      - component: oh-button
+                        config:
+                          action: toggle
+                          actionCommand: OFF
+                          actionCommandAlt: ON
+                          actionItem: =const.base + '_SUN'
+                          style:
+                            align-items: center
+                            background: =fn.dayBackground('SUN')
+                            border-radius: 16px
+                            box-shadow: 0 1px 3px rgba(0,0,0,0.15)
+                            color: =fn.dayColor('SUN')
+                            display: flex
+                            flex: 1
+                            font-size: 12px
+                            font-weight: 500
+                            height: 32px
+                            justify-content: center
+                            margin: 0
+                            min-width: 0
+                            padding: 0
+                          text: So
+                # 4. Alarm toggle
+                - component: oh-toggle
+                  config:
+                    item: =const.base + '_Enabled'
+                    style:
+                      position: absolute
+                      right: 15px
+                      top: 15px
